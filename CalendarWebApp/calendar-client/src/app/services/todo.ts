@@ -35,12 +35,22 @@ export class Todo {
   }
 
   getTodos(): Observable<any[]> {
-    // http.get() fires the request immediately but returns an Observable,
+    // http.get() fires the request but returns an Observable,
     // not the data itself — the response hasn't arrived yet when this line runs.
     const request: Observable<any[]> = this.http.get<any[]>(this.apiUrl);
 
     // Hand the Observable back to whoever called getTodos(). They'll need to
     // .subscribe() to it to actually receive the data once the request completes.
+    return request;
+  }
+
+  addTodo(todo: any): Observable<any> {
+    // http.post() sends data TO the API, where get() asks for data FROM it.
+    // First argument: where to send it. Second: the data, which Angular
+    // converts to JSON automatically. The API replies with the saved todo,
+    // now including the Id the database assigned.
+    const request: Observable<any> = this.http.post<any>(this.apiUrl, todo);
+
     return request;
   }
 

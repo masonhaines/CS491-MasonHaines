@@ -1,0 +1,19 @@
+<!-- <p>todo-form works!</p> -->
+<form [formGroup]="todoForm" (ngSubmit)="onSubmit()">
+  <label>
+    Title
+    <input type="text" formControlName="title" />
+  </label>
+
+  <label>
+    Notes
+    <input type="text" formControlName="notes" />
+  </label>
+
+  <label>
+    Due date
+    <input type="date" formControlName="dueDate" />
+  </label>
+
+  <button type="submit">Add</button>
+</form>

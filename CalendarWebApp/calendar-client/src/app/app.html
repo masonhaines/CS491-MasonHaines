@@ -11,9 +11,15 @@
 
 <h1>{{ title() }}</h1>
 
+<app-todo-form (todoAdded)="loadTodos()" />
+
 <ul>
   @for (todo of todos(); track todo.id) {
-  <li> {{ todo.title }}</li>
+  <li>
+    {{ todo.title }}
+    @if (todo.notes) { – {{ todo.notes }} }
+    @if (todo.dueDate) { (due {{ todo.dueDate | date:'mediumDate':'UTC' }}) }
+  </li>
   }
 </ul>
 
