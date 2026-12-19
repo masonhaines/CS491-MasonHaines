@@ -32,7 +32,7 @@ builder.Services.AddSwaggerGen();
 // anything asks for one. Same idea as passing an object into a constructor —
 // just done once, here, instead of at every place that needs a TodoContext.
 builder.Services.AddDbContext<TodoContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // CORS = Cross-Origin Resource Sharing. Browsers block JavaScript from calling
 // an API on a different origin (different port counts as different) unless the
