@@ -1,69 +1,60 @@
 using Microsoft.AspNetCore.Mvc;
 using CalendarApi.Models;
+using CalendarApi.Services;
+
 namespace CalendarApi.Controllers;
 
 [ApiController]
-[Route("[controller]")] 
+[Route("[controller]")] // address becomes /Todo
 public class TodoController : ControllerBase
 {
-    private readonly TodoContext _context; // instatiate TodoContext class to access the database context for the todo application
-    // this is for constructor dependency injection
+    private readonly TodoService _todoService;
 
-    // consdtructor for dependency injection
-    public TodoController (TodoContext context)
+    // DI hands in the service. The controller no longer touches the database itself.
+    public TodoController(TodoService todoService)
     {
-        _context = context; // reference to the TodoContext instance that was injected into the controller's constructor
+        _todoService = todoService;
     }
-    // Now the controller can access TodoItems through the _context field, 
-    // whihc is a reference to the TodoContext instance that was injected into the controller's constructor
 
+    // GET /Todo  -> all todos
     [HttpGet]
-    public ActionResult<List<TodoItem>> GetTodoITems()
+    public async Task<ActionResult<List<TodoItem>>> GetTodoItems()
     {
-        return _context.TodoItems.ToList(); // returns a list of all TodoItems in the database 
-        // ie executes a SQL query to retrieve all records from the TodoItems table and returns them as a list of TodoItem objects
+        return await _todoService.GetAllAsync();
     }
 
+    // POST /Todo  -> create a todo, returns it with its new Id
     [HttpPost]
-    public ActionResult<TodoItem> CreateTodoItem(TodoItem item)
+    public async Task<ActionResult<TodoItem>> CreateTodoItem(TodoItem item)
     {
-        _context.TodoItems.Add(item); // adds the new TodoItem to the database context ie this is like the staging lane 
-        _context.SaveChanges(); // saves the changes to the database ie it executes a SQL INSERT statement to add the new record to the TodoItems table
-        return item; // returns the newly created TodoItem Object to the client as a reponse to the HTTP POST request
+        return await _todoService.CreateAsync(item);
     }
 
+    // PUT /Todo/5  -> replace a todo's values
     [HttpPut("{id}")]
-    public ActionResult<TodoItem> UpdateTodoItem(long id, TodoItem updatedItem)
+    public async Task<ActionResult<TodoItem>> UpdateTodoItem(long id, TodoItem updatedItem)
     {
-        var existingItem = _context.TodoItems.Find(id); // finds the existing TodoItem in the database by its id
-        if (existingItem == null) // if the item does not exist, return a 404 Not Found response
+        TodoItem? result = await _todoService.UpdateAsync(id, updatedItem);
+
+        if (result == null)
         {
-            return NotFound(); 
+            return NotFound(); // 404
         }
 
-        // update the properties of the existing item with the values from the updated item
-        existingItem.Title = updatedItem.Title;
-        existingItem.IsComplete = updatedItem.IsComplete;
-        existingItem.DueDate = updatedItem.DueDate;
-        existingItem.Notes = updatedItem.Notes;
-
-        _context.SaveChanges(); // saves the changes to the database ie it executes a SQL UPDATE statement to update the record in the TodoItems table
-
-        return existingItem; // returns the updated TodoItem Object to the client as a response to the HTTP PUT request
+        return result;
     }
 
+    // DELETE /Todo/5  -> remove a todo
     [HttpDelete("{id}")]
-    public ActionResult DeleteTodoItem(long id)
+    public async Task<ActionResult> DeleteTodoItem(long id)
     {
-        var existingItem = _context.TodoItems.Find(id); 
-                if (existingItem == null) // if the item does not exist, return a 404 Not Found response
+        bool deleted = await _todoService.DeleteAsync(id);
+
+        if (!deleted)
         {
-            return NotFound(); 
+            return NotFound(); // 404
         }
 
-        _context.TodoItems.Remove(existingItem); // removes the existing TodoItem from the database context ie this is like the staging lane
-        _context.SaveChanges(); // saves the changes to the database ie it executes a SQL DELETE statement to remove the record from the TodoItems table
-
-        return NoContent(); // returns a 204 No Content response to the client as a response to the HTTP DELETE request
+        return NoContent(); // 204
     }
 }

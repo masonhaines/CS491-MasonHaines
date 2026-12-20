@@ -1,0 +1,95 @@
+<div class="page-header">
+  <h2>{{ selectedDate() | date: 'EEEE, MMMM d, yyyy' }}</h2>
+  <div class="button-row">
+    <button type="button" (click)="changeDay(-1)">Previous day</button>
+    <button type="button" (click)="showToday()">Today</button>
+    <button type="button" (click)="changeDay(1)">Next day</button>
+  </div>
+</div>
+
+<!-- Foods are added to the day being shown. Only the name is required. -->
+<section class="panel add-food">
+  <form [formGroup]="foodForm" (ngSubmit)="onSubmit()">
+    <label class="name">
+      Food
+      <input type="text" formControlName="name" />
+    </label>
+    <label>
+      Calories
+      <input type="number" min="0" step="any" formControlName="calories" />
+    </label>
+    <label>
+      Carbs (g)
+      <input type="number" min="0" step="any" formControlName="carbs" />
+    </label>
+    <label>
+      Fat (g)
+      <input type="number" min="0" step="any" formControlName="fat" />
+    </label>
+    <label>
+      Protein (g)
+      <input type="number" min="0" step="any" formControlName="protein" />
+    </label>
+    <button type="submit" class="primary" [disabled]="foodForm.invalid || saving()">
+      Add for {{ userService.currentUser()?.name }}
+    </button>
+  </form>
+</section>
+
+@if (errorMessage()) {
+  <p class="error">{{ errorMessage() }}</p>
+}
+
+<!-- One table per person, side by side -->
+<div class="people">
+  @for (summary of summaries(); track summary.userId) {
+    <section class="person">
+      <h3 [style.background]="userService.getUser(summary.userId)?.color">
+        {{ userService.getUser(summary.userId)?.name }}
+      </h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Food</th>
+              <th class="number">Calories</th>
+              <th class="number">Carbs (g)</th>
+              <th class="number">Fat (g)</th>
+              <th class="number">Protein (g)</th>
+              <td></td>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- "?? '–'" shows a dash when a value isn't known -->
+            @for (entry of summary.entries; track entry.id) {
+              <tr>
+                <td>{{ entry.name }}</td>
+                <td class="number">{{ (entry.calories | number: '1.0-1') ?? '–' }}</td>
+                <td class="number">{{ (entry.carbs | number: '1.0-1') ?? '–' }}</td>
+                <td class="number">{{ (entry.fat | number: '1.0-1') ?? '–' }}</td>
+                <td class="number">{{ (entry.protein | number: '1.0-1') ?? '–' }}</td>
+                <td class="number">
+                  <button type="button" class="danger" (click)="deleteFood(entry.id)">Delete</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">Nothing logged for this day.</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th>Total</th>
+              <td class="number">{{ summary.totalCalories | number: '1.0-1' }}</td>
+              <td class="number">{{ summary.totalCarbs | number: '1.0-1' }}</td>
+              <td class="number">{{ summary.totalFat | number: '1.0-1' }}</td>
+              <td class="number">{{ summary.totalProtein | number: '1.0-1' }}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  }
+</div>

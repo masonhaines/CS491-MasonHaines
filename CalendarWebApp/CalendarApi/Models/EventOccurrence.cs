@@ -11,4 +11,7 @@ public class EventOccurrence
     public DateTime Start { get; set; }    // this occurrence's start
     public DateTime End { get; set; }      // this occurrence's end
     public string? Category { get; set; }
+    public RepeatType RepeatType { get; set; } // so the page can say "repeats weekly"
+    public long CreatedById { get; set; }
+    public string? Color { get; set; } // null = use the creator's color
 }

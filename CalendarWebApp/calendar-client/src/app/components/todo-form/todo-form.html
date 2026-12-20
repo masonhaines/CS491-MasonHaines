@@ -1,19 +1,22 @@
-<!-- <p>todo-form works!</p> -->
 <form [formGroup]="todoForm" (ngSubmit)="onSubmit()">
   <label>
-    Title
+    To-do
     <input type="text" formControlName="title" />
   </label>
 
   <label>
-    Notes
+    Notes (optional)
     <input type="text" formControlName="notes" />
   </label>
 
   <label>
-    Due date
+    Due date (optional)
     <input type="date" formControlName="dueDate" />
   </label>
 
-  <button type="submit">Add</button>
+  <button type="submit" class="primary" [disabled]="todoForm.invalid || saving()">Add to-do</button>
 </form>
+
+@if (errorMessage()) {
+  <p class="error">{{ errorMessage() }}</p>
+}

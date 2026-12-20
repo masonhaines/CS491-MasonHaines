@@ -2,6 +2,16 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+// Describes one todo, matching the C# TodoItem class.
+export interface TodoItem {
+  id: number;
+  title: string | null;
+  isComplete: boolean;
+  dueDate: string | null;
+  notes: string | null;
+  createdById: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class Todo {
     // getTodos(): string [] {
@@ -34,10 +44,10 @@ export class Todo {
     this.apiUrl = 'http://localhost:5220/todo';
   }
 
-  getTodos(): Observable<any[]> {
+  getTodos(): Observable<TodoItem[]> {
     // http.get() fires the request but returns an Observable,
     // not the data itself — the response hasn't arrived yet when this line runs.
-    const request: Observable<any[]> = this.http.get<any[]>(this.apiUrl);
+    const request: Observable<TodoItem[]> = this.http.get<TodoItem[]>(this.apiUrl);
 
     // Hand the Observable back to whoever called getTodos(). They'll need to
     // .subscribe() to it to actually receive the data once the request completes.
@@ -52,6 +62,15 @@ export class Todo {
     const request: Observable<any> = this.http.post<any>(this.apiUrl, todo);
 
     return request;
+  }
+
+  // http.put() replaces the saved todo with the version sent here.
+  updateTodo(todo: TodoItem): Observable<TodoItem> {
+    return this.http.put<TodoItem>(this.apiUrl + '/' + todo.id, todo);
+  }
+
+  deleteTodo(id: number): Observable<void> {
+    return this.http.delete<void>(this.apiUrl + '/' + id);
   }
 
 }

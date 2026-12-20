@@ -1,3 +1,6 @@
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
+
 namespace CalendarApi.Models;
 
 // the ways an event can repear 
@@ -26,4 +29,10 @@ public class CalendarEvent
     //
     public RepeatType RepeatType { get; set; } = RepeatType.None;
     public DateTime? RepeatUntil { get; set; } // null = repeats forever (if it repeats at all)
+
+    [JsonRequired] // a request without it gets a 400
+    public long CreatedById { get; set; } // the User who made the event
+
+    [RegularExpression("^#[0-9A-Fa-f]{6}$")] // must look like "#1F5C84"
+    public string? Color { get; set; } // null = use the creator's color
 }

@@ -1,0 +1,44 @@
+/* Two columns. "wide" items take up both. */
+.event-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.color {
+  padding: 5px 12px;
+  border-color: transparent;
+  color: white;
+}
+
+/* Dark ring around the chosen color */
+.color.chosen {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.error {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .event-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

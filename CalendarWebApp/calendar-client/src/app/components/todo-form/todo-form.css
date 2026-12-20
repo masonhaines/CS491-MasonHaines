@@ -1,0 +1,15 @@
+/* Fields share one row and wrap when the page is narrow */
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+label {
+  flex: 1 1 200px;
+}
+
+.error {
+  margin: 12px 0 0;
+}

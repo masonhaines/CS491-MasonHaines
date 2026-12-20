@@ -38,6 +38,10 @@ builder.Services.AddDbContext<TodoContext>(options =>
 // AddScoped means "create one per incoming request," the same lifetime your database context uses. 
 // That's the usual default for services in a web API.
 builder.Services.AddScoped<RecurrenceService>(); 
+builder.Services.AddScoped<TodoService>();
+builder.Services.AddScoped<CalendarEventService>();
+builder.Services.AddScoped<FoodService>();
+builder.Services.AddScoped<UserService>();
 
 // CORS = Cross-Origin Resource Sharing. Browsers block JavaScript from calling
 // an API on a different origin (different port counts as different) unless the

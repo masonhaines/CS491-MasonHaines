@@ -1,36 +1,91 @@
-<div class="month-view">
-
-  <!-- Top bar: previous button, month title, next button -->
-  <div class="header">
-    <button (click)="previousMonth()">Prev</button>
-    <h2>{{ monthStart() | date:'MMMM yyyy' }}</h2>
-    <button (click)="nextMonth()">Next</button>
-  </div>
-
-  <div class="grid">
-
-    <!-- Weekday labels across the top: Sun, Mon, ... -->
-    @for (name of weekdayNames; track name) {
-      <div class="weekday">{{ name }}</div>
-    }
-
-    <!-- One square per day (plus blank fillers before the 1st) -->
-    @for (day of days(); track $index) {
-      <div class="day" [class.empty]="day.dayNumber === null">
-
-        @if (day.dayNumber !== null) {
-          <div class="day-number">{{ day.dayNumber }}</div>
-
-          <!-- Each event happening that day -->
-          @for (occurrence of day.events; track $index) {
-            <div class="event">
-              {{ occurrence.start | date:'shortTime' }} {{ occurrence.title }}
-            </div>
-          }
-        }
-
-      </div>
-    }
-
+<div class="page-header">
+  <h2>{{ monthStart() | date: 'MMMM yyyy' }}</h2>
+  <div class="button-row">
+    <button type="button" (click)="previousMonth()">Previous month</button>
+    <button type="button" (click)="showToday()">This month</button>
+    <button type="button" (click)="nextMonth()">Next month</button>
+    <!-- #addDialog below gives the dialog a name that buttons can use -->
+    <button type="button" class="primary" (click)="addDialog.showModal()">Add event</button>
   </div>
 </div>
+
+@if (loadError()) {
+  <p class="error">{{ loadError() }}</p>
+}
+
+<div class="grid">
+  <!-- Weekday labels across the top: Sun, Mon, ... -->
+  @for (name of weekdayNames; track name) {
+    <div class="weekday">{{ name }}</div>
+  }
+
+  <!-- One square per day (plus blank fillers to complete the weeks) -->
+  @for (day of days(); track $index) {
+    <div
+      class="day"
+      [class.empty]="day.dayNumber === null"
+      [class.today]="day.isToday"
+      [class.no-events]="day.events.length === 0"
+    >
+      @if (day.dayNumber !== null) {
+        <div class="day-number">
+          <span class="day-weekday">{{ day.weekday }}</span>
+          {{ day.dayNumber }}
+          @if (day.isToday) {
+            <span>Today</span>
+          }
+        </div>
+
+        <!-- Each event happening that day. Click one for its details. -->
+        @for (occurrence of day.events; track $index) {
+          <button
+            type="button"
+            class="event"
+            [style.background]="getColor(occurrence)"
+            (click)="openDetails(occurrence, detailsDialog)"
+          >
+            <span>{{ occurrence.start | date: 'shortTime' }}</span>
+            <strong>{{ occurrence.title }}</strong>
+            <span>{{ userService.getUser(occurrence.createdById)?.name }}</span>
+          </button>
+        }
+      }
+    </div>
+  }
+</div>
+
+<!-- Opened by the "Add event" button. Reloads the month after a save. -->
+<dialog #addDialog aria-labelledby="add-title">
+  <h2 id="add-title">Add event</h2>
+  <app-event-form (eventAdded)="addDialog.close(); loadMonth()" (cancelled)="addDialog.close()" />
+</dialog>
+
+<!-- Opened by clicking an event -->
+<dialog #detailsDialog aria-labelledby="details-title">
+  @if (selectedEvent(); as event) {
+    <h2 id="details-title">{{ event.title }}</h2>
+    <dl>
+      <dt>Starts</dt>
+      <dd>{{ event.start | date: 'EEEE, MMMM d, h:mm a' }}</dd>
+      <dt>Ends</dt>
+      <dd>{{ event.end | date: 'EEEE, MMMM d, h:mm a' }}</dd>
+      <dt>Repeats</dt>
+      <dd>{{ repeatNames[event.repeatType] }}</dd>
+      @if (event.category) {
+        <dt>Category</dt>
+        <dd>{{ event.category }}</dd>
+      }
+      <dt>Made by</dt>
+      <dd>{{ userService.getUser(event.createdById)?.name }}</dd>
+    </dl>
+    @if (deleteError()) {
+      <p class="error">{{ deleteError() }}</p>
+    }
+    <div class="button-row">
+      <button type="button" (click)="detailsDialog.close()">Close</button>
+      <button type="button" class="danger" (click)="deleteEvent(event, detailsDialog)">
+        {{ event.repeatType === 0 ? 'Delete event' : 'Delete event and all repeats' }}
+      </button>
+    </div>
+  }
+</dialog>

@@ -40,7 +40,10 @@ public class RecurrenceService
                         Title = calendarEvent.Title,
                         Start = occurrenceStart,
                         End = occurrenceEnd,
-                        Category = calendarEvent.Category
+                        Category = calendarEvent.Category,
+                        RepeatType = calendarEvent.RepeatType,
+                        CreatedById = calendarEvent.CreatedById,
+                        Color = calendarEvent.Color
                     });
                 }
 

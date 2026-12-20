@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using CalendarApi.Models;
-using CalendarApi.Services; // NEW
+using CalendarApi.Services;
 
 namespace CalendarApi.Controllers;
 
@@ -9,24 +8,20 @@ namespace CalendarApi.Controllers;
 [Route("[controller]")] // address becomes /CalendarEvents
 public class CalendarEventsController : ControllerBase
 {
-    private readonly TodoContext _context;
-    private readonly RecurrenceService _recurrenceService; // NEW
+    private readonly CalendarEventService _calendarEventService;
 
-    // DI hands in both the database context and the recurrence service
-    public CalendarEventsController(TodoContext context, RecurrenceService recurrenceService)
+    public CalendarEventsController(CalendarEventService calendarEventService)
     {
-        _context = context;
-        _recurrenceService = recurrenceService; // NEW
+        _calendarEventService = calendarEventService;
     }
 
     // GET /CalendarEvents  -> all stored events (the rules)
     [HttpGet]
     public async Task<ActionResult<List<CalendarEvent>>> GetAll()
     {
-        return await _context.CalendarEvents.ToListAsync();
+        return await _calendarEventService.GetAllAsync();
     }
 
-    // NEW
     // GET /CalendarEvents/range?from=2026-12-01&to=2027-01-01
     // -> every occurrence (repeats included) inside that window
     [HttpGet("range")]
@@ -37,34 +32,14 @@ public class CalendarEventsController : ControllerBase
             return BadRequest("'to' must be after 'from'.");
         }
 
-        // Dates from the address bar have no time zone attached.
-        // Mark them as UTC so Postgres accepts them.
-        DateTime fromUtc = DateTime.SpecifyKind(from, DateTimeKind.Utc);
-        DateTime toUtc = DateTime.SpecifyKind(to, DateTimeKind.Utc);
-
-        // Only load events that could possibly appear in the window:
-        // - it must start before the window ends, AND
-        // - a one-time event must end inside or after the window starts, OR
-        // - a repeating event must still be repeating when the window starts
-        List<CalendarEvent> candidates = await _context.CalendarEvents
-            .Where(e => e.Start < toUtc &&
-                (
-                    (e.RepeatType == RepeatType.None && e.End >= fromUtc) ||
-                    (e.RepeatType != RepeatType.None && (e.RepeatUntil == null || e.RepeatUntil >= fromUtc))
-                ))
-            .ToListAsync();
-
-        // Hand the rules to the service, which works out the actual dates.
-        List<EventOccurrence> occurrences = _recurrenceService.Expand(candidates, fromUtc, toUtc);
-
-        return occurrences;
+        return await _calendarEventService.GetRangeAsync(from, to);
     }
 
     // GET /CalendarEvents/5  -> one event by id
-    [HttpGet("{id:long}")] // NEW: ":long" means "only match numbers"
+    [HttpGet("{id:long}")] // ":long" means "only match numbers"
     public async Task<ActionResult<CalendarEvent>> GetById(long id)
     {
-        CalendarEvent? calendarEvent = await _context.CalendarEvents.FindAsync(id);
+        CalendarEvent? calendarEvent = await _calendarEventService.GetByIdAsync(id);
 
         if (calendarEvent == null)
         {
@@ -83,10 +58,9 @@ public class CalendarEventsController : ControllerBase
             return BadRequest("End must be after Start.");
         }
 
-        _context.CalendarEvents.Add(calendarEvent);
-        await _context.SaveChangesAsync();
+        CalendarEvent created = await _calendarEventService.CreateAsync(calendarEvent);
 
-        return CreatedAtAction(nameof(GetById), new { id = calendarEvent.Id }, calendarEvent);
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
     // PUT /CalendarEvents/5  -> replace an existing event
@@ -103,14 +77,12 @@ public class CalendarEventsController : ControllerBase
             return BadRequest("End must be after Start.");
         }
 
-        bool exists = await _context.CalendarEvents.AnyAsync(e => e.Id == id);
-        if (!exists)
+        bool updated = await _calendarEventService.UpdateAsync(calendarEvent);
+
+        if (!updated)
         {
             return NotFound();
         }
-
-        _context.CalendarEvents.Update(calendarEvent);
-        await _context.SaveChangesAsync();
 
         return NoContent();
     }
@@ -119,15 +91,12 @@ public class CalendarEventsController : ControllerBase
     [HttpDelete("{id:long}")]
     public async Task<IActionResult> Delete(long id)
     {
-        CalendarEvent? calendarEvent = await _context.CalendarEvents.FindAsync(id);
+        bool deleted = await _calendarEventService.DeleteAsync(id);
 
-        if (calendarEvent == null)
+        if (!deleted)
         {
             return NotFound();
         }
-
-        _context.CalendarEvents.Remove(calendarEvent);
-        await _context.SaveChangesAsync();
 
         return NoContent();
     }

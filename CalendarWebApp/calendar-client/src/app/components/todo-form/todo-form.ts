@@ -1,6 +1,7 @@
-import { Component, output } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Component, output, signal } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Todo } from '../../services/todo';
+import { UserService } from '../../services/user';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -11,24 +12,34 @@ import { Todo } from '../../services/todo';
 export class TodoForm {
   formBuilder: FormBuilder;
   todoService: Todo;
+  userService: UserService;
   todoForm: FormGroup;
+
+  saving = signal<boolean>(false);
+  errorMessage = signal<string>('');
 
   // An "output" lets this component announce something to whatever
   // page contains it. Here it announces "a todo was just added."
   todoAdded = output<void>();
 
-  constructor(formBuilder: FormBuilder, todoService: Todo) {
+  constructor(formBuilder: FormBuilder, todoService: Todo, userService: UserService) {
     this.formBuilder = formBuilder;
     this.todoService = todoService;
+    this.userService = userService;
 
     this.todoForm = this.formBuilder.group({
-      title: [''],
+      title: ['', [Validators.required, Validators.pattern(/\S/)]],
       notes: [''],
       dueDate: [''],
     });
   }
 
   onSubmit() {
+    const user = this.userService.currentUser();
+    if (this.todoForm.invalid || this.saving() || user === null) {
+      return;
+    }
+
     const formValue = this.todoForm.value;
 
     // Build the object the API expects. The date input gives "2026-12-20";
@@ -38,13 +49,24 @@ export class TodoForm {
       notes: formValue.notes,
       isComplete: false,
       dueDate: formValue.dueDate ? new Date(formValue.dueDate).toISOString() : null,
+      createdById: user.id,
     };
+
+    this.saving.set(true);
+    this.errorMessage.set('');
 
     // subscribe() is what actually sends the request.
     // The code inside runs once the API replies with success.
-    this.todoService.addTodo(newTodo).subscribe(() => {
-      this.todoForm.reset({ title: '', notes: '', dueDate: '' });
-      this.todoAdded.emit();
+    this.todoService.addTodo(newTodo).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.todoForm.reset({ title: '', notes: '', dueDate: '' });
+        this.todoAdded.emit();
+      },
+      error: () => {
+        this.saving.set(false);
+        this.errorMessage.set('Could not save the to-do. Is the API running?');
+      },
     });
   }
 }

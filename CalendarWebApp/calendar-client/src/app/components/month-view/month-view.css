@@ -1,64 +1,120 @@
-.month-view {
-  max-width: 900px;
-  margin: 20px auto;
-  font-family: sans-serif;
-}
-
-/* Top bar: Prev | December 2026 | Next */
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.header button {
-  padding: 6px 14px;
-  cursor: pointer;
-}
-
 /* The calendar itself: 7 equal columns, one per weekday.
-   Squares fill left to right and wrap to a new row every 7. */
+   Squares fill left to right and wrap to a new row every 7.
+   The 1px gaps show the background, which draws the grid lines. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden; /* clips the corner squares to the rounded edge */
+  background: var(--line);
 }
 
 .weekday {
-  text-align: center;
-  font-weight: bold;
-  padding: 6px 0;
+  padding: 8px;
+  background: var(--fir);
+  color: white;
+  font-weight: 600;
 }
 
 .day {
-  min-height: 90px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  padding: 4px;
-  overflow: hidden;
+  min-height: 112px;
+  padding: 6px;
+  background: white;
 }
 
-/* Blank filler squares before the 1st */
+/* Blank filler squares outside the month */
 .day.empty {
-  border: none;
-  background: transparent;
+  background: var(--mist);
+}
+
+/* Today pulses between white and mustard. The ring is always visible. */
+.day.today {
+  box-shadow: inset 0 0 0 3px var(--mustard);
+  animation: today-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes today-pulse {
+  30% {
+    background: #c9ecdc;
+  }
+}
+
+/* Some people turn animations off on their device. Show a steady color instead. */
+@media (prefers-reduced-motion: reduce) {
+  .day.today {
+    animation: none;
+    background: #c9ecdc;
+  }
 }
 
 .day-number {
-  font-weight: bold;
-  font-size: 0.9em;
   margin-bottom: 4px;
+  font-weight: 600;
 }
 
-/* One event inside a day square */
+/* Only needed on phones, where the weekday row is hidden */
+.day-weekday {
+  display: none;
+}
+
+/* One event inside a day square. Its background color is set in the template. */
 .event {
-  font-size: 0.75em;
-  background: #dbeafe;
-  border-radius: 3px;
-  padding: 2px 4px;
-  margin-bottom: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;   /* long titles end in "..." instead of spilling over */
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 400;
+  text-align: left;
+  overflow-wrap: anywhere; /* long titles wrap, so nothing is cut off */
+}
+
+.event:hover {
+  text-decoration: underline;
+}
+
+dialog h2 {
+  margin-bottom: 16px;
+}
+
+/* Details list: names on the left, values on the right */
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0 0 20px;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+}
+
+/* Phones: 7 columns don't fit, so show a list of today and days with events */
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .weekday,
+  .day.no-events:not(.today) {
+    display: none;
+  }
+
+  .day {
+    min-height: 0;
+  }
+
+  .day-weekday {
+    display: inline;
+  }
 }

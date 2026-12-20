@@ -33,6 +33,12 @@ namespace CalendarApi.Migrations
                     b.Property<string>("Category")
                         .HasColumnType("text");
 
+                    b.Property<string>("Color")
+                        .HasColumnType("text");
+
+                    b.Property<long>("CreatedById")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime>("End")
                         .HasColumnType("timestamp with time zone");
 
@@ -51,7 +57,46 @@ namespace CalendarApi.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
                     b.ToTable("CalendarEvents");
+                });
+
+            modelBuilder.Entity("CalendarApi.Models.FoodEntry", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal?>("Calories")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal?>("Carbs")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<decimal?>("Fat")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal?>("Protein")
+                        .HasColumnType("numeric");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("FoodEntries");
                 });
 
             modelBuilder.Entity("CalendarApi.Models.TodoItem", b =>
@@ -61,6 +106,9 @@ namespace CalendarApi.Migrations
                         .HasColumnType("bigint");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CreatedById")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime?>("DueDate")
                         .HasColumnType("timestamp with time zone");
@@ -76,7 +124,71 @@ namespace CalendarApi.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
                     b.ToTable("TodoItems");
+                });
+
+            modelBuilder.Entity("CalendarApi.Models.User", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1L,
+                            Color = "#1F5C84",
+                            Name = "Mason"
+                        },
+                        new
+                        {
+                            Id = 2L,
+                            Color = "#8C2F4B",
+                            Name = "Mallory"
+                        });
+                });
+
+            modelBuilder.Entity("CalendarApi.Models.CalendarEvent", b =>
+                {
+                    b.HasOne("CalendarApi.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CalendarApi.Models.FoodEntry", b =>
+                {
+                    b.HasOne("CalendarApi.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CalendarApi.Models.TodoItem", b =>
+                {
+                    b.HasOne("CalendarApi.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

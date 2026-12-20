@@ -1,1 +1,159 @@
-/* You can add global styles to this file, and also import other style files */
+/* Styles shared by every page. Change a color here and it changes everywhere.
+   The greens and the mustard come from the Douglas fir photo. */
+:root {
+  --fir-dark: #12352d;
+  --fir: #1f5546;
+  --mist: #e6eeec;
+  --line: #b5c6c1;
+  --text: #17241f;
+  --text-soft: #4b5f58;
+  --accent: #8fd6b5; /* the button that is currently on */
+  --focus: #2b9a76; /* ring around the selected field or button */
+  --Today: #2b9a76; /* only used for today on the calendar */
+  --danger: #a32a1c;
+  --radius: 10px; /* how round the corners are */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--mist);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.4;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+/* Buttons. "a.button" is a link that should look like one. */
+button,
+a.button {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 2px solid var(--fir);
+  border-radius: var(--radius);
+  background: white;
+  color: var(--fir-dark);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover,
+a.button:hover {
+  background: #d3e2dd;
+}
+
+button.primary {
+  background: var(--fir);
+  color: white;
+}
+
+button.primary:hover {
+  background: var(--fir-dark);
+}
+
+button.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+button.danger:hover {
+  background: var(--danger);
+  color: white;
+}
+
+/* The choice that is currently on */
+button.active,
+a.button.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--fir-dark);
+}
+
+button:disabled,
+button.primary:disabled {
+  border-color: var(--line);
+  background: #dde5e2;
+  color: var(--text-soft);
+  cursor: not-allowed;
+}
+
+/* A clear outline for keyboard users */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+input,
+select {
+  width: 100%;
+  height: 42px;
+  padding: 8px;
+  border: 1px solid var(--text-soft);
+  border-radius: var(--radius);
+  background: white;
+  color: var(--text);
+  font: inherit;
+}
+
+/* Label text sits above its input */
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.panel {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: white;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Title on the left, buttons on the right */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.error {
+  margin: 0 0 12px;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+dialog {
+  width: min(560px, calc(100vw - 24px));
+  padding: 24px;
+  border: 3px solid var(--fir);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+dialog::backdrop {
+  background: rgb(18 53 45 / 70%);
+}

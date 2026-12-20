@@ -1,0 +1,82 @@
+<form class="event-form" [formGroup]="eventForm" (ngSubmit)="onSubmit()">
+  <label class="wide">
+    Title
+    <input type="text" formControlName="title" />
+  </label>
+
+  <label>
+    Start
+    <input type="datetime-local" formControlName="start" />
+  </label>
+
+  <label>
+    End
+    <input type="datetime-local" formControlName="end" />
+  </label>
+
+  <label class="wide">
+    Category (optional)
+    <input type="text" formControlName="category" />
+  </label>
+
+  <label>
+    Repeat
+    <!-- ngValue keeps the value a number. Plain "value" would turn it into text. -->
+    <select formControlName="repeatType">
+      @for (option of repeatOptions; track option.value) {
+        <option [ngValue]="option.value">{{ option.label }}</option>
+      }
+    </select>
+  </label>
+
+  <!-- Only shown for repeating events. Left blank, the event repeats forever. -->
+  @if (eventForm.value.repeatType !== 0) {
+    <label>
+      Repeat until (optional)
+      <input type="date" formControlName="repeatUntil" />
+    </label>
+  }
+
+  <fieldset class="wide">
+    <legend>Color</legend>
+    <div class="button-row">
+      <button
+        type="button"
+        class="color"
+        [style.background]="userService.currentUser()?.color"
+        [class.chosen]="eventForm.value.color === null"
+        [attr.aria-pressed]="eventForm.value.color === null"
+        (click)="chooseColor(null)"
+      >
+        {{ userService.currentUser()?.name }}'s color
+      </button>
+      @for (option of colorOptions; track option.value) {
+        <button
+          type="button"
+          class="color"
+          [style.background]="option.value"
+          [class.chosen]="eventForm.value.color === option.value"
+          [attr.aria-pressed]="eventForm.value.color === option.value"
+          (click)="chooseColor(option.value)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  </fieldset>
+
+  @if (eventForm.hasError('endBeforeStart')) {
+    <p class="error wide">End must not be before start.</p>
+  }
+  @if (eventForm.hasError('untilBeforeStart')) {
+    <p class="error wide">Repeat until must not be before the start date.</p>
+  }
+  @if (errorMessage()) {
+    <p class="error wide">{{ errorMessage() }}</p>
+  }
+
+  <div class="button-row wide">
+    <button type="submit" class="primary" [disabled]="eventForm.invalid || saving()">Save event</button>
+    <button type="button" (click)="cancelled.emit()">Cancel</button>
+  </div>
+</form>
