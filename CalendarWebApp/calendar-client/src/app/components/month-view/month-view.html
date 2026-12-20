@@ -1,0 +1,36 @@
+<div class="month-view">
+
+  <!-- Top bar: previous button, month title, next button -->
+  <div class="header">
+    <button (click)="previousMonth()">Prev</button>
+    <h2>{{ monthStart() | date:'MMMM yyyy' }}</h2>
+    <button (click)="nextMonth()">Next</button>
+  </div>
+
+  <div class="grid">
+
+    <!-- Weekday labels across the top: Sun, Mon, ... -->
+    @for (name of weekdayNames; track name) {
+      <div class="weekday">{{ name }}</div>
+    }
+
+    <!-- One square per day (plus blank fillers before the 1st) -->
+    @for (day of days(); track $index) {
+      <div class="day" [class.empty]="day.dayNumber === null">
+
+        @if (day.dayNumber !== null) {
+          <div class="day-number">{{ day.dayNumber }}</div>
+
+          <!-- Each event happening that day -->
+          @for (occurrence of day.events; track $index) {
+            <div class="event">
+              {{ occurrence.start | date:'shortTime' }} {{ occurrence.title }}
+            </div>
+          }
+        }
+
+      </div>
+    }
+
+  </div>
+</div>

@@ -1,0 +1,64 @@
+.month-view {
+  max-width: 900px;
+  margin: 20px auto;
+  font-family: sans-serif;
+}
+
+/* Top bar: Prev | December 2026 | Next */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.header button {
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+/* The calendar itself: 7 equal columns, one per weekday.
+   Squares fill left to right and wrap to a new row every 7. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.weekday {
+  text-align: center;
+  font-weight: bold;
+  padding: 6px 0;
+}
+
+.day {
+  min-height: 90px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 4px;
+  overflow: hidden;
+}
+
+/* Blank filler squares before the 1st */
+.day.empty {
+  border: none;
+  background: transparent;
+}
+
+.day-number {
+  font-weight: bold;
+  font-size: 0.9em;
+  margin-bottom: 4px;
+}
+
+/* One event inside a day square */
+.event {
+  font-size: 0.75em;
+  background: #dbeafe;
+  border-radius: 3px;
+  padding: 2px 4px;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;   /* long titles end in "..." instead of spilling over */
+}

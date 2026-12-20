@@ -3,11 +3,12 @@ import { RouterOutlet } from '@angular/router';
 import { Todo } from './services/todo';
 import { TodoForm } from './components/todo-form/todo-form';
 import { DatePipe } from '@angular/common';
+import { MonthView } from './components/month-view/month-view';
 
 // this is the root component for the application
 // it is the first component that is loaded when the application starts
 @Component({
-  imports: [RouterOutlet, TodoForm, DatePipe],
+  imports: [RouterOutlet, TodoForm, DatePipe, MonthView],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
