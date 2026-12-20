@@ -2,6 +2,7 @@
 // 201 status means request has been fulfilled and has resulted in one or more new resources being created
 using Microsoft.EntityFrameworkCore;
 using CalendarApi.Models;
+using CalendarApi.Services;
 
 // Instantiate a new dependency injection container for the application. design pattern is called IoC (Inversion of Control) and is a fundamental part of ASP.NET Core.
 // This container will hold all the services that the application needs to run, such as controllers, database contexts, and other services.
@@ -33,6 +34,10 @@ builder.Services.AddSwaggerGen();
 // just done once, here, instead of at every place that needs a TodoContext.
 builder.Services.AddDbContext<TodoContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// AddScoped means "create one per incoming request," the same lifetime your database context uses. 
+// That's the usual default for services in a web API.
+builder.Services.AddScoped<RecurrenceService>(); 
 
 // CORS = Cross-Origin Resource Sharing. Browsers block JavaScript from calling
 // an API on a different origin (different port counts as different) unless the

@@ -11,4 +11,5 @@ public class TodoContext : DbContext // Microsoft.EntityFrameworkCore.DbContext 
     }
 
     public DbSet<TodoItem> TodoItems { get; set; } = null!; 
+    public DbSet<CalendarEvent> CalendarEvents { get; set; } = null!;
 }
